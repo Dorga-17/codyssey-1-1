@@ -1,4 +1,196 @@
-/* CSS 연결 확인용 임시 코드 */
-h1 {
-    color: royalblue;
+/* ========================================
+   1. Google Fonts
+======================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap');
+
+
+/* ========================================
+   2. Design Tokens — Light Mode
+======================================== */
+
+:root {
+
+    /* Brand Colors */
+
+    --color-aquamarine: #8BE8CB;
+    --color-cool-steel: #7EA2AA;
+    --color-lavender: #888DA7;
+    --color-mauve: #9C7A97;
+    --color-gunmetal: #303633;
+
+    /* Theme Colors */
+
+    --color-background: #F3F8F6;
+    --color-text: #303633;
+    --color-text-muted: #596B62;
+    --color-accent: #8BE8CB;
+    --color-dot: #688E80;
+
+    /* Surface Colors */
+
+    --color-card: #FFFFFF;
+    --color-profile: #E1EBE6;
+    --color-section: #E8EEEB;
+    --color-filter: #E1E9E4;
+    --color-input: #F8FAF9;
+    --color-border: #AEBEB7;
+
+    /* Button Colors */
+
+    --color-button-solid: #303633;
+    --color-button-solid-text: #FFFFFF;
+    --color-button-accent-text: #303633;
+
+    /* Skills Colors */
+
+    --color-technical: #8BE8CB;
+    --color-academic: #D9DBE7;
+    --color-skill-text: #303633;
+
+    /* Contact Colors */
+
+    --color-contact-text: #303633;
+    --gradient-contact: linear-gradient(
+        125deg,
+        #C6E7DD,
+        #D4D7E5 62%,
+        #D8C4D6
+    );
+
+    /* Shadow */
+
+    --shadow-card: 0 9px 20px #7EA2AA42;
+
+    /* Typography */
+
+    --font-en: 'Archivo', Arial, sans-serif;
+    --font-ko: 'IBM Plex Sans KR', sans-serif;
+    --font-body: 'Archivo', 'IBM Plex Sans KR', sans-serif;
+
+    /* Spacing */
+
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 56px;
+
+    --page-gutter: 6%;
+
+    /* Border Radius */
+
+    --radius-sm: 6px;
+    --radius-md: 12px;
+
+}
+
+
+/* ========================================
+   3. Design Tokens — Dark Mode
+======================================== */
+
+[data-theme="dark"] {
+
+    /* Theme Colors */
+
+    --color-background: #252C29;
+    --color-text: #F3F8F6;
+    --color-text-muted: #D5E2DB;
+    --color-dot: #8BE8CB;
+
+    /* Surface Colors */
+
+    --color-card: #4B4F4D;
+    --color-profile: #4B4F4D;
+    --color-section: #303633;
+    --color-filter: #4B4F4D;
+    --color-input: #303633;
+    --color-border: #969C99;
+
+    /* Button Colors */
+
+    --color-button-solid: #F3F8F6;
+    --color-button-solid-text: #202925;
+    --color-button-accent-text: #202925;
+
+    /* Contact Colors */
+
+    --color-contact-text: #F8FBFA;
+    --gradient-contact: linear-gradient(
+        125deg,
+        #609B8A 0%,
+        #8793BB 62%,
+        #B68CB0 100%
+    );
+
+    /* Shadow */
+
+    --shadow-card: 0 0 15px 1px #E5EEE980;
+
+}
+
+
+/* ========================================
+   4. CSS Reset
+======================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+}
+
+
+/* ========================================
+   5. Base Styles
+======================================== */
+
+body {
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+ul {
+    list-style: none;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: default;
+}
+
+[hidden] {
+    display: none !important;
 }
