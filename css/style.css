@@ -148,6 +148,11 @@
    5. Base Styles
 ======================================== */
 
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+}
+
 body {
     background-color: var(--color-background);
     color: var(--color-text);
@@ -320,6 +325,20 @@ button:disabled {
 .theme-toggle:hover {
     background-color: var(--color-accent);
     color: var(--color-button-accent-text);
+}
+
+
+/* Theme Icon Alignment */
+
+.theme-toggle span {
+    display: block;
+    line-height: 1;
+
+    transform: translate(-1px, 0.5px);
+}
+
+[data-theme="dark"] .theme-toggle span {
+    transform: translate(0.5px, 1.5px);
 }
 
 
@@ -1434,6 +1453,31 @@ button:disabled {
     font-size: 13px;
 }
 
+
+/* Project Language Button */
+
+.language-button {
+    padding: 0;
+    border: none;
+    background-color: transparent;
+
+    font: inherit;
+    color: inherit;
+
+    transition: color 0.2s ease;
+}
+
+.language-button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.language-button:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 3px;
+}
+
+
 .language-dot {
     display: inline-block;
 
@@ -1458,6 +1502,11 @@ button:disabled {
 
 
 /* API States */
+
+#projects-loading,
+#projects-error {
+    margin-top: var(--space-lg);
+}
 
 .projects-state {
     display: flex;
@@ -2120,6 +2169,51 @@ button:disabled {
         width: 48px;
         height: 48px;
         bottom: 32px;
+    }
+
+}
+
+
+/* ========================================
+   14. Scroll Reveal Animation
+======================================== */
+
+/* Initial State */
+
+.reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(12px);
+
+    transition:
+        opacity 0.5s ease,
+        transform 0.5s ease;
+}
+
+
+/* Visible State */
+
+.reveal-on-scroll.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+
+/* Keep Focused Elements Visible */
+
+.reveal-on-scroll:focus-within {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .reveal-on-scroll {
+        opacity: 1;
+        transform: none;
+        transition: none;
     }
 
 }

@@ -1,2 +1,935 @@
-// JavaScript 연결 확인용 임시 코드
-console.log("JavaScript 연결 성공!");
+/* ========================================
+   1. DOM Elements
+======================================== */
+
+const menuToggle = document.querySelector("#menu-toggle");
+const navigation = document.querySelector("#primary-nav");
+const navLinks = document.querySelectorAll(".nav-list a");
+
+const themeToggle = document.querySelector("#theme-toggle");
+const themeIcon = themeToggle.querySelector("span");
+const root = document.documentElement;
+
+const siteHeader = document.querySelector(".site-header");
+const scrollTopButton = document.querySelector("#scroll-top");
+
+const contactForm = document.querySelector("#contact-form");
+const contactFields = contactForm.querySelectorAll("input, textarea");
+const formStatus = document.querySelector("#form-status");
+
+const projectsGrid = document.querySelector("#projects-grid");
+const projectsLoading = document.querySelector("#projects-loading");
+const projectsError = document.querySelector("#projects-error");
+const projectsEmpty = document.querySelector("#projects-empty");
+const projectCount = document.querySelector("#project-count");
+const retryButton = document.querySelector("#retry-button");
+const projectsPagination = document.querySelector("#projects-pagination");
+
+const githubProfileLink = document.querySelector("#github-profile-link");
+const footerGithubLink = document.querySelector("#footer-github-link");
+
+const categoryButtons = document.querySelectorAll(
+    ".category-filter .filter-button"
+);
+
+const languageFilter = document.querySelector("#language-filter");
+
+const prevPageButton = document.querySelector("#prev-page");
+const nextPageButton = document.querySelector("#next-page");
+const currentPageDisplay = document.querySelector("#current-page");
+
+
+/* ========================================
+   2. Mobile Navigation
+======================================== */
+
+// Toggle mobile menu
+
+menuToggle.addEventListener("click", () => {
+    const isOpen = navigation.classList.toggle("active");
+
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+
+    menuToggle.setAttribute(
+        "aria-label",
+        isOpen ? "메뉴 닫기" : "메뉴 열기"
+    );
+});
+
+
+// Close mobile menu when a link is clicked
+
+navLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+        navigation.classList.remove("active");
+
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "메뉴 열기");
+    });
+});
+
+
+/* ========================================
+   3. Theme Management
+======================================== */
+
+// System color scheme
+
+const systemTheme = window.matchMedia(
+    "(prefers-color-scheme: dark)"
+);
+
+
+// Theme state
+
+let savedTheme = localStorage.getItem("theme");
+
+let currentTheme =
+    savedTheme === "dark" || savedTheme === "light"
+        ? savedTheme
+        : systemTheme.matches ? "dark" : "light";
+
+
+// Apply theme
+
+const applyTheme = (theme) => {
+    root.dataset.theme = theme;
+
+    const isDark = theme === "dark";
+
+    themeIcon.textContent = isDark ? "☀" : "☾";
+
+    themeToggle.setAttribute(
+        "aria-label",
+        isDark ? "라이트 모드 전환" : "다크 모드 전환"
+    );
+};
+
+
+// Initialize theme
+
+applyTheme(currentTheme);
+
+
+// Toggle theme and save preference
+
+themeToggle.addEventListener("click", () => {
+    currentTheme =
+        currentTheme === "dark" ? "light" : "dark";
+
+    savedTheme = currentTheme;
+
+    localStorage.setItem("theme", currentTheme);
+
+    applyTheme(currentTheme);
+});
+
+
+// Follow system theme changes
+
+systemTheme.addEventListener("change", (event) => {
+    if (savedTheme === "dark" || savedTheme === "light") {
+        return;
+    }
+
+    currentTheme = event.matches ? "dark" : "light";
+
+    applyTheme(currentTheme);
+});
+
+
+/* ========================================
+   4. Scroll Interactions
+======================================== */
+
+// Scroll thresholds
+
+const HEADER_SCROLL_THRESHOLD = 60;
+const TOP_BUTTON_THRESHOLD = 300;
+
+
+// Update UI based on scroll position
+
+const updateScrollUI = () => {
+    const scrollPosition = window.scrollY;
+
+    // Header background
+
+    if (scrollPosition >= HEADER_SCROLL_THRESHOLD) {
+        siteHeader.classList.add("scrolled");
+    } else {
+        siteHeader.classList.remove("scrolled");
+    }
+
+    // Scroll top button visibility
+
+    scrollTopButton.hidden =
+        scrollPosition < TOP_BUTTON_THRESHOLD;
+};
+
+
+// Listen for scroll events
+
+window.addEventListener("scroll", updateScrollUI);
+
+
+// Initialize scroll state
+
+updateScrollUI();
+
+
+// Scroll to the top
+
+scrollTopButton.addEventListener("click", () => {
+    window.scrollTo({
+        top: 0
+    });
+});
+
+
+/* ========================================
+   5. Scroll Reveal Animation
+======================================== */
+
+// Select animation targets
+
+const revealTargets = document.querySelectorAll(
+    ".about-image, " +
+    ".about-content, " +
+    ".skills > .section-title, " +
+    ".skill-card, " +
+    ".projects-heading, " +
+    ".projects-description, " +
+    ".projects-controls, " +
+    ".contact-heading, " +
+    ".form-group"
+);
+
+
+// Initialize Intersection Observer
+
+if ("IntersectionObserver" in window) {
+
+    const revealObserver = new IntersectionObserver(
+        (entries, observer) => {
+
+            entries.forEach((entry) => {
+
+                if (
+                    entry.isIntersecting &&
+                    entry.intersectionRatio >= 0.2
+                ) {
+
+                    entry.target.classList.add("is-visible");
+
+                    observer.unobserve(entry.target);
+
+                }
+
+            });
+
+        },
+        {
+            threshold: 0.2
+        }
+    );
+
+
+    // Start observing elements
+
+    revealTargets.forEach((target) => {
+
+        target.classList.add("reveal-on-scroll");
+
+        revealObserver.observe(target);
+
+    });
+
+}
+
+
+
+
+/* ========================================
+   6. Hero Typing Effect
+======================================== */
+
+// Select typing target
+
+const typingTarget = document.querySelector(".hero-eyebrow");
+
+
+// Store original text
+
+const typingText = typingTarget.textContent.trim();
+
+
+// Typing settings
+
+const TYPING_SPEED = 90;
+
+const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+);
+
+
+// Start typing animation
+
+if (!reducedMotion.matches && typingText.length > 0) {
+
+    let typingIndex = 1;
+
+    typingTarget.textContent = typingText.slice(0, typingIndex);
+
+    const typingTimer = setInterval(() => {
+
+        typingIndex++;
+
+        typingTarget.textContent = typingText.slice(0, typingIndex);
+
+        if (typingIndex >= typingText.length) {
+            clearInterval(typingTimer);
+        }
+
+    }, TYPING_SPEED);
+
+}
+
+
+
+
+/* ========================================
+   7. Contact Form Validation
+======================================== */
+
+// Display or clear field errors
+
+const showFieldError = (field, message) => {
+
+    const errorElement = document.querySelector(`#${field.id}-error`);
+
+    errorElement.textContent = message;
+    errorElement.hidden = message === "";
+
+    if (message !== "") {
+        field.setAttribute("aria-invalid", "true");
+    } else {
+        field.removeAttribute("aria-invalid");
+    }
+
+};
+
+
+// Validate an individual field
+
+const validateField = (field) => {
+
+    const value = field.value.trim();
+
+    let errorMessage = "";
+
+    if (value === "") {
+
+        if (field.id === "name") {
+            errorMessage = "이름을 입력해 주세요.";
+        } else if (field.id === "email") {
+            errorMessage = "이메일을 입력해 주세요.";
+        } else if (field.id === "message") {
+            errorMessage = "메시지를 입력해 주세요.";
+        }
+
+    } else if (
+        field.id === "email" &&
+        field.validity.typeMismatch
+    ) {
+
+        errorMessage = "올바른 이메일 형식으로 입력해 주세요.";
+
+    }
+
+    showFieldError(field, errorMessage);
+
+    return errorMessage === "";
+
+};
+
+
+// Validate fields while typing
+
+contactFields.forEach((field) => {
+
+    field.addEventListener("input", () => {
+
+        validateField(field);
+
+        formStatus.hidden = true;
+
+    });
+
+});
+
+
+// Handle form submission
+
+contactForm.addEventListener("submit", (event) => {
+
+    event.preventDefault();
+
+    let isFormValid = true;
+    let firstInvalidField = null;
+
+    formStatus.hidden = true;
+
+    contactFields.forEach((field) => {
+
+        const isFieldValid = validateField(field);
+
+        if (!isFieldValid) {
+
+            isFormValid = false;
+
+            if (firstInvalidField === null) {
+                firstInvalidField = field;
+            }
+
+        }
+
+    });
+
+    if (!isFormValid) {
+        firstInvalidField.focus();
+        return;
+    }
+
+    formStatus.textContent =
+        "입력 내용이 확인되었습니다. 유효성 검사를 통과했습니다.";
+
+    formStatus.dataset.state = "success";
+    formStatus.hidden = false;
+
+});
+
+
+
+
+/* ========================================
+   8. GitHub API Integration
+======================================== */
+
+// GitHub configuration
+
+const GITHUB_USERNAME = "Dorga-17";
+
+const GITHUB_API_URL =
+    `https://api.github.com/users/${GITHUB_USERNAME}/repos`;
+
+const GITHUB_PROFILE_URL =
+    `https://github.com/${GITHUB_USERNAME}`;
+
+const MOBILE_PROJECTS_PER_PAGE = 3;
+const DESKTOP_PROJECTS_PER_PAGE = 6;
+
+const tabletAndAbove = window.matchMedia(
+    "(min-width: 768px)"
+);
+
+const getProjectsPerPage = () => {
+
+    return tabletAndAbove.matches
+        ? DESKTOP_PROJECTS_PER_PAGE
+        : MOBILE_PROJECTS_PER_PAGE;
+
+};
+
+
+// Project state
+
+let repositories = [];
+
+let projectsState = "loading";
+
+let selectedCategory = "all";
+let selectedLanguage = "all";
+
+let currentPage = 1;
+
+
+// GitHub profile links
+
+githubProfileLink.href = GITHUB_PROFILE_URL;
+footerGithubLink.href = GITHUB_PROFILE_URL;
+
+
+// Update project UI state
+
+const setProjectsState = (state) => {
+
+    projectsState = state;
+
+    projectsLoading.hidden = state !== "loading";
+    projectsError.hidden = state !== "error";
+    projectsEmpty.hidden = state !== "empty";
+    projectsGrid.hidden = state !== "success";
+
+    projectCount.hidden =
+        state !== "success" && state !== "empty";
+
+    projectsPagination.hidden = true;
+
+};
+
+
+
+
+// Escape external text for safe HTML rendering
+
+const escapeHTML = (value) => {
+
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+
+};
+
+
+// Determine repository category
+
+const getProjectCategory = (repository) => {
+
+    return repository.name.toLowerCase().includes("codyssey")
+        ? "codyssey"
+        : "personal";
+
+};
+
+
+// Create a project card
+
+const createProjectCard = (repository) => {
+
+    const {
+        name,
+        description,
+        language
+    } = repository;
+
+    const category = getProjectCategory(repository);
+
+    const categoryLabel =
+        category === "codyssey" ? "Codyssey" : "Personal";
+
+    const projectURL =
+        `${GITHUB_PROFILE_URL}/${encodeURIComponent(name)}`;
+
+    return `
+        <article class="project-card"
+         data-category="${category}"
+         data-language="${escapeHTML(language || "")}">
+
+            <a class="project-card-banner"
+               href="${projectURL}"
+               target="_blank"
+               rel="noopener noreferrer"
+               aria-label="${escapeHTML(name)} 저장소 열기">
+
+                <span aria-hidden="true">&lt;/&gt;</span>
+                <span aria-hidden="true">↗</span>
+
+            </a>
+
+            <div class="project-card-body">
+
+                <span class="project-category"
+                      data-category="${category}">
+                    ${categoryLabel}
+                </span>
+
+                <h3>${escapeHTML(name)}</h3>
+
+                <p class="project-description">
+                    ${escapeHTML(description || "등록된 설명이 없습니다.")}
+                </p>
+
+                <div class="project-language">
+
+    <span class="language-dot"
+          aria-hidden="true"></span>
+
+    ${language
+            ? `<button type="button"
+                   class="language-button"
+                   data-language="${escapeHTML(language)}"
+                   aria-label="${escapeHTML(language)} 프로젝트 필터링">
+                ${escapeHTML(language)}
+           </button>`
+            : "언어 미지정"
+        }
+
+</div>
+
+            </div>
+
+        </article>
+    `;
+
+};
+
+
+// Create language filter options
+
+const updateLanguageOptions = () => {
+
+    const languages = repositories
+        .map((repository) => repository.language)
+        .filter((language) => Boolean(language));
+
+    const uniqueLanguages = [...new Set(languages)].sort();
+
+    languageFilter.innerHTML =
+        '<option value="all">All languages</option>';
+
+    uniqueLanguages.forEach((language) => {
+
+        const option = document.createElement("option");
+
+        option.value = language;
+        option.textContent = language;
+
+        languageFilter.appendChild(option);
+
+    });
+
+    selectedLanguage = "all";
+    languageFilter.value = "all";
+
+};
+
+
+// Filter repositories
+
+const getFilteredRepositories = () => {
+
+    return repositories.filter((repository) => {
+
+        const category = getProjectCategory(repository);
+
+        const matchesCategory =
+            selectedCategory === "all" ||
+            category === selectedCategory;
+
+        const matchesLanguage =
+            selectedLanguage === "all" ||
+            repository.language === selectedLanguage;
+
+        return matchesCategory && matchesLanguage;
+
+    });
+
+};
+
+
+// Update pagination
+
+const updatePagination = (totalPages) => {
+
+    projectsPagination.hidden = totalPages <= 1;
+
+    currentPageDisplay.textContent = currentPage;
+
+    prevPageButton.disabled = currentPage <= 1;
+
+    nextPageButton.disabled = currentPage >= totalPages;
+
+};
+
+
+// Render project cards
+
+const renderProjects = () => {
+
+    const filteredRepositories = getFilteredRepositories();
+
+    const total = filteredRepositories.length;
+
+    const perPage = getProjectsPerPage();
+
+    const totalPages = Math.ceil(total / perPage);
+
+    projectCount.textContent =
+        `${total} ${total === 1 ? "repository" : "repositories"}`;
+
+    if (total === 0) {
+
+        currentPage = 1;
+
+        projectsGrid.innerHTML = "";
+
+        setProjectsState("empty");
+
+        return;
+
+    }
+
+    currentPage = Math.max(
+        1,
+        Math.min(currentPage, totalPages)
+    );
+
+    const start = (currentPage - 1) * perPage;
+    const end = start + perPage;
+
+    const visibleRepositories =
+        filteredRepositories.slice(start, end);
+
+    projectsGrid.innerHTML = visibleRepositories
+        .map((repository) => createProjectCard(repository))
+        .join("");
+
+    setProjectsState("success");
+
+    updatePagination(totalPages);
+
+};
+
+
+// Fetch repository data
+
+const fetchRepositories = async () => {
+
+    const allRepositories = [];
+
+    let page = 1;
+
+    while (true) {
+
+        const response = await fetch(
+            `${GITHUB_API_URL}?per_page=100&sort=updated&direction=desc&page=${page}`
+        );
+
+        if (!response.ok) {
+
+            throw new Error(
+                `GitHub API 요청 실패: ${response.status}`
+            );
+
+        }
+
+        const data = await response.json();
+
+        allRepositories.push(...data);
+
+        if (data.length < 100) {
+
+            break;
+
+        }
+
+        page++;
+
+    }
+
+    return allRepositories;
+
+};
+
+
+
+
+// Load projects and handle API states
+
+const loadProjects = async () => {
+
+    setProjectsState("loading");
+
+    try {
+
+        repositories = await fetchRepositories();
+
+        currentPage = 1;
+
+        updateLanguageOptions();
+
+        renderProjects();
+
+    } catch (error) {
+
+        console.error(error);
+
+        repositories = [];
+
+        projectsGrid.innerHTML = "";
+
+        setProjectsState("error");
+
+    }
+
+};
+
+
+// Retry failed API requests
+
+retryButton.addEventListener("click", () => {
+
+    if (projectsState !== "loading") {
+
+        loadProjects();
+
+    }
+
+});
+
+
+/* ========================================
+   9. Project Filters & Pagination
+======================================== */
+
+// Check whether filtering is available
+
+const canFilterProjects = () => {
+
+    return projectsState === "success" ||
+           projectsState === "empty";
+
+};
+
+
+// Category filters
+
+categoryButtons.forEach((button) => {
+
+    button.addEventListener("click", () => {
+
+        if (!canFilterProjects()) {
+            return;
+        }
+
+        selectedCategory = button.dataset.category;
+
+        currentPage = 1;
+
+        categoryButtons.forEach((item) => {
+
+            const isSelected = item === button;
+
+            item.classList.toggle("active", isSelected);
+
+            item.setAttribute(
+                "aria-pressed",
+                String(isSelected)
+            );
+
+        });
+
+        renderProjects();
+
+    });
+
+});
+
+
+// Language dropdown
+
+languageFilter.addEventListener("change", () => {
+
+    if (!canFilterProjects()) {
+        return;
+    }
+
+    selectedLanguage = languageFilter.value;
+
+    currentPage = 1;
+
+    renderProjects();
+
+});
+
+
+// Language buttons on project cards
+
+projectsGrid.addEventListener("click", (event) => {
+
+    const button = event.target.closest(".language-button");
+
+    if (!button || !canFilterProjects()) {
+        return;
+    }
+
+    selectedLanguage = button.dataset.language;
+
+    languageFilter.value = selectedLanguage;
+
+    currentPage = 1;
+
+    renderProjects();
+
+    languageFilter.focus({ preventScroll: true });
+
+    document.querySelector(".projects-controls")
+        .scrollIntoView({ block: "start" });
+
+});
+
+
+// Previous page
+
+prevPageButton.addEventListener("click", () => {
+
+    if (currentPage <= 1) {
+        return;
+    }
+
+    currentPage--;
+
+    renderProjects();
+
+    projectCount.scrollIntoView({
+        block: "start"
+    });
+
+});
+
+
+// Next page
+
+nextPageButton.addEventListener("click", () => {
+
+    const totalPages = Math.ceil(
+        getFilteredRepositories().length / getProjectsPerPage()
+    );
+
+    if (currentPage >= totalPages) {
+        return;
+    }
+
+    currentPage++;
+
+    renderProjects();
+
+    projectCount.scrollIntoView({
+        block: "start"
+    });
+
+});
+
+
+// Update cards when screen size changes
+
+tabletAndAbove.addEventListener("change", () => {
+
+    if (canFilterProjects()) {
+
+        currentPage = 1;
+
+        renderProjects();
+
+    }
+
+});
+
+
+// Initialize projects
+
+loadProjects();
