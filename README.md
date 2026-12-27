@@ -10,12 +10,12 @@
 
 | 데스크톱 · 라이트 모드 | 데스크톱 · 다크 모드 |
 | :---: | :---: |
-| [![라이트 모드에서 본 포트폴리오 전체 화면](images/screenshots/desktop.webp)](images/screenshots/desktop.webp) | [![다크 모드에서 본 포트폴리오 전체 화면](images/screenshots/dark%20mode.webp)](images/screenshots/dark%20mode.webp) |
+| [![라이트 모드에서 본 포트폴리오 전체 화면](images/screenshots/desktop.png)](images/screenshots/desktop.png) | [![다크 모드에서 본 포트폴리오 전체 화면](images/screenshots/dark%20mode.png)](images/screenshots/dark%20mode.png) |
 
 <details>
 <summary>모바일 전체 화면 펼치기</summary>
 
-[![햄버거 메뉴와 한 열로 배치한 프로젝트 카드가 보이는 모바일 화면](images/screenshots/mobile.webp)](images/screenshots/mobile.webp)
+[![햄버거 메뉴와 한 열로 배치한 프로젝트 카드가 보이는 모바일 화면](images/screenshots/mobile.png)](images/screenshots/mobile.png)
 
 </details>
 
