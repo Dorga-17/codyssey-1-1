@@ -1253,6 +1253,100 @@ button:disabled {
 }
 
 
+/* Language Dropdown */
+
+@supports (appearance: base-select) {
+
+    .language-filter select,
+    .language-filter select::picker(select) {
+        appearance: base-select;
+    }
+
+    .language-filter select {
+        min-width: 136px;
+    }
+
+    /* Hide default arrow */
+
+    .language-filter select::picker-icon {
+        display: none;
+    }
+
+    /* Dropdown Panel */
+
+    .language-filter select::picker(select) {
+        width: anchor-size(width);
+
+        margin-block: 8px;
+        padding: 6px;
+
+        background-color: var(--color-card);
+        color: var(--color-text);
+
+        border: 1px solid var(--color-project-filter-border);
+        border-radius: var(--radius-md);
+
+        box-shadow: var(--shadow-card);
+
+        font-family: var(--font-en);
+        font-size: 13px;
+    }
+
+    /* Dropdown Options */
+
+    .language-filter select option {
+        display: flex;
+        align-items: center;
+
+        min-height: 36px;
+        padding: 8px 10px;
+
+        border-radius: var(--radius-sm);
+
+        background-color: transparent;
+        color: var(--color-text);
+
+        cursor: pointer;
+
+        transition: background-color 0.2s ease;
+    }
+
+    /* Option Spacing */
+
+    .language-filter select option + option {
+        margin-top: 3px;
+    }
+
+    /* Hover */
+
+    .language-filter select option:hover {
+        background-color: var(--color-section);
+    }
+
+    /* Selected Option */
+
+    .language-filter select option:checked {
+        background-color: var(--color-accent);
+        color: var(--color-button-accent-text);
+        font-weight: 600;
+    }
+
+    /* Hide Default Checkmark */
+
+    .language-filter select option::checkmark {
+        display: none;
+    }
+
+    /* Keyboard Focus */
+
+    .language-filter select option:focus-visible {
+        outline: 2px solid var(--color-text);
+        outline-offset: -2px;
+    }
+
+}
+
+
 /* Visually Hidden Label */
 
 .visually-hidden {
