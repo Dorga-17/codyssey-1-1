@@ -17,6 +17,10 @@ const contactForm = document.querySelector("#contact-form");
 const contactFields = contactForm.querySelectorAll("input, textarea");
 const formStatus = document.querySelector("#form-status");
 
+const submitButton = contactForm.querySelector(
+    'button[type="submit"]'
+);
+
 const projectsGrid = document.querySelector("#projects-grid");
 const projectsLoading = document.querySelector("#projects-loading");
 const projectsError = document.querySelector("#projects-error");
@@ -369,16 +373,43 @@ contactFields.forEach((field) => {
 });
 
 
+// Formspree configuration
+
+const FORM_ENDPOINT = "https://formspree.io/f/mvkrdqbl";
+
+let isSubmitting = false;
+
+
+// Display form status
+
+const showFormStatus = (message, state) => {
+
+    formStatus.textContent = message;
+
+    formStatus.dataset.state = state;
+
+    formStatus.hidden = false;
+
+};
+
+
 // Handle form submission
 
-contactForm.addEventListener("submit", (event) => {
+contactForm.addEventListener("submit", async (event) => {
 
     event.preventDefault();
+
+    if (isSubmitting) {
+        return;
+    }
 
     let isFormValid = true;
     let firstInvalidField = null;
 
     formStatus.hidden = true;
+
+
+    // Validate all fields
 
     contactFields.forEach((field) => {
 
@@ -396,20 +427,104 @@ contactForm.addEventListener("submit", (event) => {
 
     });
 
+
+    // Stop submission if validation fails
+
     if (!isFormValid) {
+
         firstInvalidField.focus();
+
         return;
+
     }
 
-    formStatus.textContent =
-        "입력 내용이 확인되었습니다. 유효성 검사를 통과했습니다.";
 
-    formStatus.dataset.state = "success";
-    formStatus.hidden = false;
+    // Prepare form data
+
+    const formData = new FormData(contactForm);
+
+
+    // Set loading state
+
+    isSubmitting = true;
+
+    submitButton.disabled = true;
+
+    contactFields.forEach((field) => {
+        field.readOnly = true;
+    });
+
+    showFormStatus(
+        "메시지를 전송하고 있습니다.",
+        "loading"
+    );
+
+
+    // Send form data to Formspree
+
+    try {
+
+        const response = await fetch(FORM_ENDPOINT, {
+
+            method: "POST",
+
+            headers: {
+                "Accept": "application/json"
+            },
+
+            body: formData
+
+        });
+
+
+        // Check the server response
+
+        if (!response.ok) {
+
+            throw new Error(
+                `메시지 전송 실패: ${response.status}`
+            );
+
+        }
+
+
+        // Submission successful
+
+        showFormStatus(
+            "메시지가 정상적으로 접수되었습니다.",
+            "success"
+        );
+
+        contactForm.reset();
+
+    } catch (error) {
+
+        console.error(error);
+
+
+        // Submission failed
+
+        showFormStatus(
+            "메시지 전송에 실패했습니다. 다시 시도해 주세요.",
+            "error"
+        );
+
+    } finally {
+
+
+        // Restore form controls
+
+        isSubmitting = false;
+
+        submitButton.disabled = false;
+
+        contactFields.forEach((field) => {
+            field.readOnly = false;
+        });
+
+    }
 
 });
-
-
 
 
 /* ========================================
