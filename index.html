@@ -247,12 +247,10 @@
             </div>
 
             <!-- Project Count -->
-            <p id="project-count" class="project-count">
-                1 repository · 예시 데이터
-            </p>
+            <p id="project-count" class="project-count"></p>
 
             <!-- Loading State -->
-            <div id="projects-loading" class="projects-state" role="status" hidden>
+            <div id="projects-loading" class="projects-state" role="status">
                 로딩 중...
             </div>
 
@@ -273,44 +271,10 @@
             </div>
 
             <!-- Projects Grid -->
-            <div id="projects-grid" class="projects-grid">
-
-                <!-- Temporary Project Card -->
-                <article class="project-card">
-
-                    <div class="project-card-banner">
-
-                        <span aria-hidden="true">&lt;/&gt;</span>
-
-                        <span aria-hidden="true">↗</span>
-
-                    </div>
-
-                    <div class="project-card-body">
-
-                        <span class="project-category">
-                            Codyssey
-                        </span>
-
-                        <h3>Codyssey 1-1</h3>
-
-                        <p class="project-description">
-                            자기소개 포트폴리오 웹사이트
-                        </p>
-
-                        <div class="project-language">
-                            <span class="language-dot" aria-hidden="true"></span>
-                            HTML
-                        </div>
-
-                    </div>
-
-                </article>
-
-            </div>
+            <div id="projects-grid" class="projects-grid" hidden></div>
 
             <!-- Pagination -->
-            <div id="projects-pagination" class="pagination">
+            <div id="projects-pagination" class="pagination" hidden>
 
                 <button type="button" id="prev-page" aria-label="이전 페이지" disabled>
                     ‹
