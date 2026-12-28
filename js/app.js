@@ -84,13 +84,22 @@ const systemTheme = window.matchMedia(
 );
 
 
-// Theme state
+// Central application state
 
-let savedTheme = localStorage.getItem("theme");
+const STATE = {
+    savedTheme: localStorage.getItem("theme"),
+    currentTheme: "light",
+    isSubmitting: false,
+    repositories: [],
+    projectsState: "loading",
+    selectedCategory: "all",
+    selectedLanguage: "all",
+    currentPage: 1
+};
 
-let currentTheme =
-    savedTheme === "dark" || savedTheme === "light"
-        ? savedTheme
+STATE.currentTheme =
+    STATE.savedTheme === "dark" || STATE.savedTheme === "light"
+        ? STATE.savedTheme
         : systemTheme.matches ? "dark" : "light";
 
 
@@ -100,6 +109,8 @@ const applyTheme = (theme) => {
     root.dataset.theme = theme;
 
     const isDark = theme === "dark";
+
+    root.classList.toggle("dark-mode", isDark);
 
     themeIcon.textContent = isDark ? "☀" : "☾";
 
@@ -112,33 +123,33 @@ const applyTheme = (theme) => {
 
 // Initialize theme
 
-applyTheme(currentTheme);
+applyTheme(STATE.currentTheme);
 
 
 // Toggle theme and save preference
 
 themeToggle.addEventListener("click", () => {
-    currentTheme =
-        currentTheme === "dark" ? "light" : "dark";
+    STATE.currentTheme =
+        STATE.currentTheme === "dark" ? "light" : "dark";
 
-    savedTheme = currentTheme;
+    STATE.savedTheme = STATE.currentTheme;
 
-    localStorage.setItem("theme", currentTheme);
+    localStorage.setItem("theme", STATE.currentTheme);
 
-    applyTheme(currentTheme);
+    applyTheme(STATE.currentTheme);
 });
 
 
 // Follow system theme changes
 
 systemTheme.addEventListener("change", (event) => {
-    if (savedTheme === "dark" || savedTheme === "light") {
+    if (STATE.savedTheme === "dark" || STATE.savedTheme === "light") {
         return;
     }
 
-    currentTheme = event.matches ? "dark" : "light";
+    STATE.currentTheme = event.matches ? "dark" : "light";
 
-    applyTheme(currentTheme);
+    applyTheme(STATE.currentTheme);
 });
 
 
@@ -377,8 +388,6 @@ contactFields.forEach((field) => {
 
 const FORM_ENDPOINT = "https://formspree.io/f/mvkrdqbl";
 
-let isSubmitting = false;
-
 
 // Display form status
 
@@ -399,7 +408,7 @@ contactForm.addEventListener("submit", async (event) => {
 
     event.preventDefault();
 
-    if (isSubmitting) {
+    if (STATE.isSubmitting) {
         return;
     }
 
@@ -446,7 +455,7 @@ contactForm.addEventListener("submit", async (event) => {
 
     // Set loading state
 
-    isSubmitting = true;
+    STATE.isSubmitting = true;
 
     submitButton.disabled = true;
 
@@ -514,7 +523,7 @@ contactForm.addEventListener("submit", async (event) => {
 
         // Restore form controls
 
-        isSubmitting = false;
+        STATE.isSubmitting = false;
 
         submitButton.disabled = false;
 
@@ -559,14 +568,7 @@ const getProjectsPerPage = () => {
 
 // Project state
 
-let repositories = [];
 
-let projectsState = "loading";
-
-let selectedCategory = "all";
-let selectedLanguage = "all";
-
-let currentPage = 1;
 
 
 // GitHub profile links
@@ -579,7 +581,7 @@ footerGithubLink.href = GITHUB_PROFILE_URL;
 
 const setProjectsState = (state) => {
 
-    projectsState = state;
+    STATE.projectsState = state;
 
     projectsLoading.hidden = state !== "loading";
     projectsError.hidden = state !== "error";
@@ -697,7 +699,7 @@ const createProjectCard = (repository) => {
 
 const updateLanguageOptions = () => {
 
-    const languages = repositories
+    const languages = STATE.repositories
         .map((repository) => repository.language)
         .filter((language) => Boolean(language));
 
@@ -717,7 +719,7 @@ const updateLanguageOptions = () => {
 
     });
 
-    selectedLanguage = "all";
+    STATE.selectedLanguage = "all";
     languageFilter.value = "all";
 
 };
@@ -727,17 +729,17 @@ const updateLanguageOptions = () => {
 
 const getFilteredRepositories = () => {
 
-    return repositories.filter((repository) => {
+    return STATE.repositories.filter((repository) => {
 
         const category = getProjectCategory(repository);
 
         const matchesCategory =
-            selectedCategory === "all" ||
-            category === selectedCategory;
+            STATE.selectedCategory === "all" ||
+            category === STATE.selectedCategory;
 
         const matchesLanguage =
-            selectedLanguage === "all" ||
-            repository.language === selectedLanguage;
+            STATE.selectedLanguage === "all" ||
+            repository.language === STATE.selectedLanguage;
 
         return matchesCategory && matchesLanguage;
 
@@ -752,11 +754,11 @@ const updatePagination = (totalPages) => {
 
     projectsPagination.hidden = totalPages <= 1;
 
-    currentPageDisplay.textContent = currentPage;
+    currentPageDisplay.textContent = STATE.currentPage;
 
-    prevPageButton.disabled = currentPage <= 1;
+    prevPageButton.disabled = STATE.currentPage <= 1;
 
-    nextPageButton.disabled = currentPage >= totalPages;
+    nextPageButton.disabled = STATE.currentPage >= totalPages;
 
 };
 
@@ -778,7 +780,7 @@ const renderProjects = () => {
 
     if (total === 0) {
 
-        currentPage = 1;
+        STATE.currentPage = 1;
 
         projectsGrid.innerHTML = "";
 
@@ -788,12 +790,12 @@ const renderProjects = () => {
 
     }
 
-    currentPage = Math.max(
+    STATE.currentPage = Math.max(
         1,
-        Math.min(currentPage, totalPages)
+        Math.min(STATE.currentPage, totalPages)
     );
 
-    const start = (currentPage - 1) * perPage;
+    const start = (STATE.currentPage - 1) * perPage;
     const end = start + perPage;
 
     const visibleRepositories =
@@ -861,9 +863,9 @@ const loadProjects = async () => {
 
     try {
 
-        repositories = await fetchRepositories();
+        STATE.repositories = await fetchRepositories();
 
-        currentPage = 1;
+        STATE.currentPage = 1;
 
         updateLanguageOptions();
 
@@ -873,7 +875,7 @@ const loadProjects = async () => {
 
         console.error(error);
 
-        repositories = [];
+        STATE.repositories = [];
 
         projectsGrid.innerHTML = "";
 
@@ -888,7 +890,7 @@ const loadProjects = async () => {
 
 retryButton.addEventListener("click", () => {
 
-    if (projectsState !== "loading") {
+    if (STATE.projectsState !== "loading") {
 
         loadProjects();
 
@@ -905,8 +907,8 @@ retryButton.addEventListener("click", () => {
 
 const canFilterProjects = () => {
 
-    return projectsState === "success" ||
-           projectsState === "empty";
+    return STATE.projectsState === "success" ||
+           STATE.projectsState === "empty";
 
 };
 
@@ -921,9 +923,9 @@ categoryButtons.forEach((button) => {
             return;
         }
 
-        selectedCategory = button.dataset.category;
+        STATE.selectedCategory = button.dataset.category;
 
-        currentPage = 1;
+        STATE.currentPage = 1;
 
         categoryButtons.forEach((item) => {
 
@@ -953,9 +955,9 @@ languageFilter.addEventListener("change", () => {
         return;
     }
 
-    selectedLanguage = languageFilter.value;
+    STATE.selectedLanguage = languageFilter.value;
 
-    currentPage = 1;
+    STATE.currentPage = 1;
 
     renderProjects();
 
@@ -972,11 +974,11 @@ projectsGrid.addEventListener("click", (event) => {
         return;
     }
 
-    selectedLanguage = button.dataset.language;
+    STATE.selectedLanguage = button.dataset.language;
 
-    languageFilter.value = selectedLanguage;
+    languageFilter.value = STATE.selectedLanguage;
 
-    currentPage = 1;
+    STATE.currentPage = 1;
 
     renderProjects();
 
@@ -992,11 +994,11 @@ projectsGrid.addEventListener("click", (event) => {
 
 prevPageButton.addEventListener("click", () => {
 
-    if (currentPage <= 1) {
+    if (STATE.currentPage <= 1) {
         return;
     }
 
-    currentPage--;
+    STATE.currentPage--;
 
     renderProjects();
 
@@ -1015,11 +1017,11 @@ nextPageButton.addEventListener("click", () => {
         getFilteredRepositories().length / getProjectsPerPage()
     );
 
-    if (currentPage >= totalPages) {
+    if (STATE.currentPage >= totalPages) {
         return;
     }
 
-    currentPage++;
+    STATE.currentPage++;
 
     renderProjects();
 
@@ -1036,7 +1038,7 @@ tabletAndAbove.addEventListener("change", () => {
 
     if (canFilterProjects()) {
 
-        currentPage = 1;
+        STATE.currentPage = 1;
 
         renderProjects();
 
